@@ -46,7 +46,6 @@ const HomePage = () => {
         <Button
           className="bg-black w-fit text-white px-4 py-1"
           type="submit"
-          variant={"primary"}
         >
           Add
         </Button>

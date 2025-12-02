@@ -1,25 +1,19 @@
 import { cn } from "@/lib/utils";
-import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
-
-const inputVariants = cva("", {
-  variants: {
-    variant: {
-      default: "",
-      primary: "",
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  },
-});
 
 export const Input = ({
   className,
-  variant,
+  type = "text",
   ...props
-}: ComponentProps<"input"> & VariantProps<typeof inputVariants>) => {
+}: ComponentProps<"input">) => {
   return (
-    <input className={cn(inputVariants({ variant, className }))} {...props} />
+    <input
+      className={cn(
+        "rounded-lg border border-black/50 px-4 py-2 focus:outline-2 transition-all duration-100 ease-in-out text-sm",
+        className
+      )}
+      type={type}
+      {...props}
+    />
   );
 };

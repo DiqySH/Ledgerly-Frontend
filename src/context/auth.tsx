@@ -1,5 +1,10 @@
 import supabase from "@/utils/supabase";
-import type { User } from "@supabase/supabase-js";
+import type {
+  Session,
+  User,
+  WeakPassword,
+  Provider,
+} from "@supabase/supabase-js";
 import {
   createContext,
   useContext,
@@ -10,11 +15,38 @@ import {
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type AuthContextType = {
-  user: any;
+  user: User | null;
   loading: boolean;
-  loginWithGoogle: () => Promise<void>;
+  loginWithGoogle: () => Promise<{
+    data:
+      | {
+          provider: Provider;
+          url: string;
+        }
+      | {
+          provider: Provider;
+          url: null;
+        };
+    error: any;
+  }>;
   signup: (email: string, password: string) => Promise<{ error: any }>;
-  login: (email: string, password: string) => Promise<{ error: any }>;
+  login: (
+    email: string,
+    password: string
+  ) => Promise<{
+    data:
+      | {
+          user: User;
+          session: Session;
+          weakPassword?: WeakPassword;
+        }
+      | {
+          user: null;
+          session: null;
+          weakPassword?: null | undefined;
+        };
+    error: any;
+  }>;
   logout: () => Promise<void>;
 };
 
@@ -45,12 +77,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const loginWithGoogle = async () => {
-    await supabase.auth.signInWithOAuth({
+    const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo: window.location.origin,
       },
     });
+    return { data, error };
   };
 
   const signup = async (email: string, password: string) => {
@@ -62,11 +95,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const login = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
-    return { error };
+    return { data, error };
   };
 
   const logout = async () => {
